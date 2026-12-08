@@ -1,8 +1,8 @@
-# Quasar-gfx1201
+# Quasar-kernels
 
-[English](README.md) · **简体中文** · [quasar](../quasar) · [quasar-theory](../quasar-theory)
+[English](README.md) · **简体中文** · [quasar](../quasar) · [quasar-egpu](../quasar-egpu) · [quasar-theory](../quasar-theory)
 
-Quasar-gfx1201 是一个面向 **AMD RDNA4（`gfx1201`）** GPU（Radeon AI PRO R9700 32 GiB 与 Radeon RX 9070 XT）的独立 WGP 模式 HIP 核函数库、纯 Python `libamd_comgr` 编译器、LLVM `#204254` WMMA VGPR Bank 冲突重着色器及静态 ISA 检查工具。本库在 **Apple M5 Ultra（macOS）通过雷电 5（Thunderbolt 5）PCIe 显卡坞外接 R9700 32 GiB** 的环境下开发并验证，通过用户态 `TinyGPU` / `tinygrad` 调度运行，无需 ROCm 或 macOS AMD 驱动。
+Quasar-kernels 是一个面向 **AMD RDNA4（`gfx1201`）** GPU（Radeon AI PRO R9700 32 GiB 与 Radeon RX 9070 XT）的独立 WGP 模式 HIP 核函数库、纯 Python `libamd_comgr` 编译器、LLVM `#204254` WMMA VGPR Bank 冲突重着色器及静态 ISA 检查工具。本库在 **Apple M5 Ultra（macOS）通过雷电 5（Thunderbolt 5）PCIe 显卡坞外接 R9700 32 GiB** 的环境下开发并验证（配合 [`quasar-egpu`](../quasar-egpu) / `tinygrad` 用户态调度），无需 ROCm 或 macOS AMD 驱动。
 
 离线编译、ELF64 / AMDHSA `.note` 解析、Bank 重着色验证与全部 61 个核函数的静态 ISA 检查仅需 Python 3.10+ 与 `libamd_comgr.{dylib,so}`，不依赖 ROCm 运行时、真实 GPU 或任何第三方 Python 包。
 
@@ -82,7 +82,7 @@ print(meta)  # {'name': 'gemm_dense_fp8_g128a_128x256_k64db_v24', 'vgpr': 112, '
 
 详见 [`.env.example`](.env.example) 与深度工程手册 [`docs/RDNA4_HARDWARE_SAFETY.md`](docs/RDNA4_HARDWARE_SAFETY.md)：
 - `COMGR_PATH` / `COMGR_3_PATH`：`libamd_comgr.{dylib,so}` 路径（未设置时自动探测）。
-- `QUASAR_ELF_CACHE_DIR`：SQLite ELF 缓存目录（默认 `/tmp/quasar_gfx1201_elf_cache.db`）。
+- `QUASAR_ELF_CACHE_DIR`：SQLite ELF 缓存目录（默认 `/tmp/quasar_kernels_elf_cache.db`）。
 - 完整记录 **64 MiB DART 优先分配铁律（DART FIRST RULE）** 与实卡运行的 **12 项强制 SMU / MMHUB / GFXOFF 稳定性环境变量**。
 
 ---
@@ -160,7 +160,7 @@ print(meta)  # {'name': 'gemm_dense_fp8_g128a_128x256_k64db_v24', 'vgpr': 112, '
 ## 目录结构
 
 ```text
-quasar-gfx1201/
+quasar-kernels/
 ├── compiler/
 │   ├── __init__.py                # 编译器与 ELF/ISA 公共 API 导出
 │   ├── wgp_compiler.py            # 零依赖纯 Python ctypes libamd_comgr v2/v3 编译器 + ELF64/.note 解析器 + SQLite 缓存
@@ -186,13 +186,14 @@ quasar-gfx1201/
 
 ---
 
-## Quasar 项目矩阵
+## 相关仓库
 
-**Quasar-gfx1201** 是 **Quasar** 三仓库开源体系的核心硬件核函数基础设施：
+**Quasar-kernels** 是 **Quasar** 四仓库开源套件的核函数库：
 
-- **[`quasar`](../quasar)**：旗舰异构双 GPU 推理引擎与弹性 PD 分离运行时（Apple M5 Metal 4.0 + AMD RDNA4 `gfx1201`、OpenAI `/v1` 服务、连续批处理、DFlash2 投机解码）。
-- **`quasar-gfx1201`** *(本仓库)*：独立零 ROCm 离线 WGP 模式 `gfx1201` HIP 核函数库、LLVM `#204254` Bank 冲突消除器与 61 核静态 ISA 安全审计器。
-- **[`quasar-theory`](../quasar-theory)**：混合线性注意力 MoE 推理的 Lean 4 形式化证明、信息论 / 谱 / 代数下界分析与可复现数值实验。
+- **[`quasar`](../quasar)**：异构双卡 PD 分离大模型推理引擎（Apple M5 Metal 4.0 + AMD R9700 雷电 5 显卡坞、OpenAI `/v1` 服务、连续批处理、DFlash2 投机解码）。
+- **[`quasar-egpu`](../quasar-egpu)**：Apple Silicon 雷电 5 AMD eGPU 驱动覆盖层、局部软恢复、SMU v14 遥测与零拷贝 Metal DMA 桥接。
+- **`quasar-kernels`** *(本仓库)*：独立零 ROCm 离线 WGP 模式 `gfx1201` HIP 核函数库、LLVM `#204254` Bank 冲突重着色器与 61 核静态 ISA 检查器。
+- **[`quasar-theory`](../quasar-theory)**：混合线性注意力 MoE 推理的 Lean 4 形式化证明（35 条定理，0 sorry）、数学下界分析与纯 CPU 可复现数值实验。
 
 ---
 

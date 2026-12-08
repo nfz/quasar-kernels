@@ -1,8 +1,8 @@
-# Quasar-gfx1201
+# Quasar-kernels
 
-**English** · [简体中文](README_CN.md) · [quasar](../quasar) · [quasar-theory](../quasar-theory)
+**English** · [简体中文](README_CN.md) · [quasar](../quasar) · [quasar-egpu](../quasar-egpu) · [quasar-theory](../quasar-theory)
 
-Quasar-gfx1201 is a standalone WGP-mode HIP kernel library, pure-Python `libamd_comgr` compiler, LLVM `#204254` WMMA VGPR bank-conflict pass, and static ISA checker for **AMD RDNA4 (`gfx1201`)** GPUs (Radeon AI PRO R9700 32 GiB and Radeon RX 9070 XT). It was developed and tested on an **Apple M5 Ultra (macOS) connected to an R9700 32 GiB in a Thunderbolt 5 PCIe eGPU enclosure**, dispatched from user space via `TinyGPU` / `tinygrad` without ROCm or a macOS AMD driver.
+Quasar-kernels is a standalone WGP-mode HIP kernel library, pure-Python `libamd_comgr` compiler, LLVM `#204254` WMMA VGPR bank-conflict pass, and static ISA checker for **AMD RDNA4 (`gfx1201`)** GPUs (Radeon AI PRO R9700 32 GiB and Radeon RX 9070 XT). It was developed and tested on an **Apple M5 Ultra (macOS) connected to an R9700 32 GiB in a Thunderbolt 5 PCIe eGPU enclosure** (via [`quasar-egpu`](../quasar-egpu) / `tinygrad`), without ROCm or a macOS AMD driver.
 
 Offline compilation, ELF64 / AMDHSA `.note` parsing, bank-recoloring verification, and all 61 kernel ISA checks require only Python 3.10+ and `libamd_comgr.{dylib,so}`—no ROCm runtime, no live GPU, and no third-party Python packages.
 
@@ -82,7 +82,7 @@ print(meta)  # {'name': 'gemm_dense_fp8_g128a_128x256_k64db_v24', 'vgpr': 112, '
 
 See [`.env.example`](.env.example) and [`docs/RDNA4_HARDWARE_SAFETY.md`](docs/RDNA4_HARDWARE_SAFETY.md) for:
 - `COMGR_PATH` / `COMGR_3_PATH`: path to `libamd_comgr.{dylib,so}` (auto-detected when unset).
-- `QUASAR_ELF_CACHE_DIR`: directory for SQLite ELF cache (default: `/tmp/quasar_gfx1201_elf_cache.db`).
+- `QUASAR_ELF_CACHE_DIR`: directory for SQLite ELF cache (default: `/tmp/quasar_kernels_elf_cache.db`).
 - All **12 mandatory SMU / MMHUB / GFXOFF stability variables** and the **64 MiB DART FIRST RULE** for live PCIe/Thunderbolt-5 `gfx1201` execution.
 
 ---
@@ -160,7 +160,7 @@ Measured directly with `python3 scripts/audit_isa.py --workers 6` (`libamd_comgr
 ## Repository Structure
 
 ```text
-quasar-gfx1201/
+quasar-kernels/
 ├── compiler/
 │   ├── __init__.py                # Public compiler & ELF/ISA API exports
 │   ├── wgp_compiler.py            # Zero-dep ctypes libamd_comgr v2/v3 compiler + ELF64/.note parser + SQLite cache
@@ -186,13 +186,14 @@ quasar-gfx1201/
 
 ---
 
-## Quasar Ecosystem
+## Companion Repositories
 
-**Quasar-gfx1201** is part of the three-repository **Quasar** suite for ultra-high-throughput heterogeneous hybrid linear-attention MoE inference:
+**Quasar-kernels** is part of the four-repository **Quasar** suite:
 
-- **[`quasar`](../quasar)**: Flagship heterogeneous dual-GPU inference engine & elastic PD disaggregation runtime (Apple M5 Metal 4.0 + AMD RDNA4 `gfx1201`, OpenAI `/v1` server, continuous batching, DFlash2 speculative decoding).
-- **`quasar-gfx1201`** *(this repository)*: Standalone zero-ROCm offline WGP-mode `gfx1201` HIP kernel library, LLVM `#204254` bank-conflict eliminator, and 61-kernel static ISA safety auditor.
-- **[`quasar-theory`](../quasar-theory)**: Formal Lean 4 proofs, information-theoretic / spectral / algebraic lower bounds, and reproducible numerical experiments for hybrid linear-attention MoE inference.
+- **[`quasar`](../quasar)**: Heterogeneous dual-GPU inference engine (Apple M5 Metal 4.0 + AMD R9700 TB5 eGPU, OpenAI `/v1` server, continuous batching, DFlash2 speculative decoding).
+- **[`quasar-egpu`](../quasar-egpu)**: Apple Silicon Thunderbolt 5 AMD eGPU driver overlay, per-engine soft recovery, SMU v14 telemetry, and zero-copy Metal DMA bridge.
+- **`quasar-kernels`** *(this repository)*: Standalone zero-ROCm offline WGP-mode `gfx1201` HIP kernel library, LLVM `#204254` bank-conflict pass, and 61-kernel static ISA checker.
+- **[`quasar-theory`](../quasar-theory)**: Formal Lean 4 proofs (`35` theorems, `0 sorry`), mathematical lower bounds, and pure-CPU numerical experiments.
 
 ---
 

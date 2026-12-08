@@ -1,6 +1,6 @@
 # AMD RDNA4 (`gfx1201`) Hardware Safety & Microarchitecture Guide
 
-This document distills the hardware-verified engineering rules behind **Quasar-gfx1201** on AMD RDNA4 (`gfx1201`: Radeon AI PRO R9700 32 GiB / RX 9070 XT — 32 WGPs = 64 CUs, 128 KiB LDS per WGP, 1,536 VGPRs per SIMD32, 64 MiB MALL L3, 640 GB/s GDDR6).
+This document distills the hardware-verified engineering rules behind **Quasar-kernels** on AMD RDNA4 (`gfx1201`: Radeon AI PRO R9700 32 GiB / RX 9070 XT — 32 WGPs = 64 CUs, 128 KiB LDS per WGP, 1,536 VGPRs per SIMD32, 64 MiB MALL L3, 640 GB/s GDDR6).
 
 Every kernel in `kernels/` is statically verified offline by [`scripts/audit_isa.py`](../scripts/audit_isa.py) via `libamd_comgr` **before** ever touching live silicon.
 

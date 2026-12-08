@@ -1,4 +1,4 @@
-"""Quasar-gfx1201 offline WGP-mode (-mno-cumode) compiler & LLVM #204254 bank-conflict pass."""
+"""Quasar-kernels offline WGP-mode (-mno-cumode) compiler & LLVM #204254 bank-conflict pass."""
 from .wgp_compiler import (
     assemble_asm_to_elf,
     audit_isa_safety,

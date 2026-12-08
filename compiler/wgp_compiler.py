@@ -7,7 +7,7 @@ Zero external Python dependencies (pure stdlib + ctypes direct bindings to libam
   - Parses ELF64 .rodata AMDHSA kernel descriptors (wgp_mode, VGPR granule, scratch_en) and
     .note AMDGPU msgpack metadata (vgpr, sgpr, lds, scratch, wave, kernarg ABI) with zero external tools.
   - Optional persistent SQLite ELF cache controlled by QUASAR_ELF_CACHE_DIR (default:
-    /tmp/quasar_gfx1201_elf_cache.db).
+    /tmp/quasar_kernels_elf_cache.db).
 """
 from __future__ import annotations
 
@@ -37,8 +37,8 @@ def get_cache_db_path() -> pathlib.Path:
     if cache_dir:
         d = pathlib.Path(cache_dir).expanduser()
         d.mkdir(parents=True, exist_ok=True)
-        return d / "quasar_gfx1201_elf_cache.db"
-    return pathlib.Path("/tmp/quasar_gfx1201_elf_cache.db")
+        return d / "quasar_kernels_elf_cache.db"
+    return pathlib.Path("/tmp/quasar_kernels_elf_cache.db")
 
 
 def find_comgr_path() -> str:

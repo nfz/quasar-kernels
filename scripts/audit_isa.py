@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline WGP-Mode (-mno-cumode) Static ISA Safety Auditor for all 61 Quasar-gfx1201 Kernels.
+"""Offline WGP-Mode (-mno-cumode) Static ISA Safety Auditor for all 61 Quasar-kernels Kernels.
 
 Compiles every kernel directly via libamd_comgr (zero ROCm runtime, zero live GPU required)
 and enforces the five hard RDNA4 / gfx1201 hardware safety invariants:
@@ -59,7 +59,7 @@ MODULE_FILES: dict[str, str] = {
 
 MODULE_ORDER: tuple[str, ...] = ("hc", "dense", "moe", "gdn", "qsa", "head", "pd_ple_l1")
 
-# Complete 61-kernel Quasar-gfx1201 inventory (43 modular V2.2/V2.3 + 18 V2.4 PD/PLE/FP8/1-Barrier MoE)
+# Complete 61-kernel Quasar-kernels inventory (43 modular V2.2/V2.3 + 18 V2.4 PD/PLE/FP8/1-Barrier MoE)
 KERNEL_REGISTRY: tuple[KernelSpec, ...] = (
     # --- HC: Hyper-Connections (7 kernels) ---
     KernelSpec("hc_norm_bf16_i8_v22", "hc", False, 1, False, "BF16->INT8 RMSNorm for 4-stream HC"),
@@ -282,7 +282,7 @@ def _select_specs(args: argparse.Namespace) -> list[KernelSpec]:
 
 
 def _print_list() -> None:
-    print(f"Quasar-gfx1201 Kernel Inventory ({len(KERNEL_REGISTRY)} WGP-mode kernels across {len(MODULE_ORDER)} modules):")
+    print(f"Quasar-kernels Kernel Inventory ({len(KERNEL_REGISTRY)} WGP-mode kernels across {len(MODULE_ORDER)} modules):")
     print(f"{'#':>2}  {'Module':<10} {'Kernel':<40} {'BF':<3} {'Role'}")
     print("-" * 110)
     for idx, s in enumerate(KERNEL_REGISTRY, 1):
@@ -314,7 +314,7 @@ def _print_table(results: list[dict[str, Any]], max_vgpr: int, max_lds: int) -> 
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="Quasar-gfx1201 Zero-ROCm Offline WGP-Mode Static ISA Safety Auditor (61 kernels)"
+        description="Quasar-kernels Zero-ROCm Offline WGP-Mode Static ISA Safety Auditor (61 kernels)"
     )
     ap.add_argument("--quick", action="store_true", help="Audit 7 representative flagship kernels (1 per module)")
     ap.add_argument("--module", action="append", help=f"Filter by module ({', '.join(MODULE_ORDER)})")
@@ -349,7 +349,7 @@ def main() -> int:
 
     workers = max(1, min(int(args.workers), len(specs)))
     print(
-        f"Quasar-gfx1201 Offline Static ISA Auditor | arch={args.arch} (-mno-cumode WGP) | "
+        f"Quasar-kernels Offline Static ISA Auditor | arch={args.arch} (-mno-cumode WGP) | "
         f"comgr={maj}.{minv} ({os.path.basename(lib_path)})"
     )
     print(
