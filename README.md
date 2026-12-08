@@ -8,7 +8,7 @@ English | [简体中文](README_CN.md)
 [![ISA: gfx1201](https://img.shields.io/badge/ISA-AMD%20RDNA4%20gfx1201-red.svg)](docs/RDNA4_HARDWARE_SAFETY.md)
 [![Offline Audit: 61/61 PASS](https://img.shields.io/badge/Offline%20ISA%20Audit-61%2F61%20PASS-brightgreen.svg)](scripts/audit_isa.py)
 
-**Quasar-gfx1201** is a standalone, reusable HIP kernel library, pure-Python `libamd_comgr` WGP-mode compiler, LLVM `#204254` WMMA VGPR bank-conflict eliminator, and static ISA safety auditor targeting **AMD RDNA4 (`gfx1201`)** GPUs (**Radeon AI PRO R9700 32 GiB** and **Radeon RX 9070 XT**).
+**Quasar-gfx1201** is a standalone, reusable HIP kernel library, pure-Python `libamd_comgr` WGP-mode compiler, LLVM `#204254` WMMA VGPR bank-conflict eliminator, and static ISA safety auditor targeting **AMD RDNA4 (`gfx1201`)** GPUs (**Radeon AI PRO R9700 32 GiB** and **Radeon RX 9070 XT**) — battle-tested in production on an **Apple M5 Ultra (macOS) connected to a Thunderbolt 5 PCIe eGPU dock** with **zero official macOS eGPU driver and zero ROCm** (via user-space `TinyGPU` / `tinygrad` PCIe HCQ/SDMA + the `64 MiB DART FIRST RULE` + 12 mandatory SMU/MMHUB/GFXOFF stability guardrails).
 
 It requires **zero ROCm runtime**, **zero live GPU**, and **zero third-party Python packages** for offline compilation, binary ELF64/HSA `.note` inspection, formal bank-recoloring verification, and static ISA auditing — only Python 3.10+ and `libamd_comgr.{dylib,so}`.
 
