@@ -202,6 +202,10 @@ quasar-gfx1201/
 
 ---
 
+## Credits
+
+- **Upstream & Ecosystem:** Developed as the AMD RDNA4 (`gfx1201`) kernel library for [`quasar`](../quasar), which builds upon [Strata](https://github.com/Niko1221/Strata) (Niko1221 and contributors, MIT) and draws on precision/quality-gate conventions from [Basalt](https://github.com/jesdga95/basalt) (Jesús Gulfo and contributors, MIT); [tinygrad](https://github.com/tinygrad/tinygrad) (MIT) & TinyGPU for the user-space PCIe/Thunderbolt AMD HCQ/SDMA runtime that dispatches these compiled ELF objects without ROCm; and LLVM / AMD `libamd_comgr` for offline `gfx1201` HIP-to-ISA/ELF compilation.
+
 ## License
 
 Released under the [MIT License](LICENSE). Copyright (c) 2026 Quasar Contributors.

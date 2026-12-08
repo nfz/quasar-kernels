@@ -202,6 +202,10 @@ quasar-gfx1201/
 
 ---
 
+## 致谢与上游渊源
+
+- **上游与生态：** 本仓库作为 [`quasar`](../quasar) 的 AMD RDNA4（`gfx1201`）核函数库诞生；旗舰引擎 Quasar 基于 [Strata](https://github.com/Niko1221/Strata)（Niko1221 及贡献者，MIT）的 Qwen4 本地推理基础构建，并参考了 [Basalt](https://github.com/jesdga95/basalt)（Jesús Gulfo 及贡献者，MIT）的精度与质量门控方法；感谢 [tinygrad](https://github.com/tinygrad/tinygrad)（MIT）与 TinyGPU 提供零 ROCm 的用户态 PCIe/Thunderbolt AMD HCQ/SDMA 调度运行时，以及 LLVM / AMD `libamd_comgr` 提供离线 `gfx1201` HIP-to-ISA/ELF 编译工具链。
+
 ## 许可证
 
 本项目基于 [MIT License](LICENSE) 开源。Copyright (c) 2026 Quasar Contributors.
