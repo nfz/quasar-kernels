@@ -1,16 +1,10 @@
 # Quasar-gfx1201
 
-**面向 AMD RDNA4 (`gfx1201`) 的零 ROCm 离线 WGP 模式 HIP 核函数库与静态 ISA 安全审计器**
+[English](README.md) · **简体中文** · [quasar](../quasar) · [quasar-theory](../quasar-theory)
 
-[English](README.md) | 简体中文
+Quasar-gfx1201 是一个面向 **AMD RDNA4（`gfx1201`）** GPU（Radeon AI PRO R9700 32 GiB 与 Radeon RX 9070 XT）的独立 WGP 模式 HIP 核函数库、纯 Python `libamd_comgr` 编译器、LLVM `#204254` WMMA VGPR Bank 冲突重着色器及静态 ISA 检查工具。本库在 **Apple M5 Ultra（macOS）通过雷电 5（Thunderbolt 5）PCIe 显卡坞外接 R9700 32 GiB** 的环境下开发并验证，通过用户态 `TinyGPU` / `tinygrad` 调度运行，无需 ROCm 或 macOS AMD 驱动。
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![ISA: gfx1201](https://img.shields.io/badge/ISA-AMD%20RDNA4%20gfx1201-red.svg)](docs/RDNA4_HARDWARE_SAFETY.md)
-[![Offline Audit: 61/61 PASS](https://img.shields.io/badge/Offline%20ISA%20Audit-61%2F61%20PASS-brightgreen.svg)](scripts/audit_isa.py)
-
-**Quasar-gfx1201** 是一套独立、可复用的开源 HIP 核函数库、纯 Python `libamd_comgr` WGP 模式编译器、LLVM `#204254` WMMA VGPR Bank 冲突消除器与静态 ISA 安全审计工具，专为 **AMD RDNA4 (`gfx1201`)** GPU（**Radeon AI PRO R9700 32 GiB** 与 **Radeon RX 9070 XT**）深度打造——已在 **Apple M5 Ultra（macOS）+ 雷电 5（Thunderbolt 5）PCIe 显卡坞** 环境下实现**零官方 macOS eGPU 驱动、零 ROCm、290–300W 满载长稳运行**（结合用户态 `TinyGPU` / `tinygrad` PCIe HCQ/SDMA、`64 MiB DART 优先分配铁律` 与 12 项强制 SMU/MMHUB/GFXOFF 稳定性参数）。
-
-离线编译、ELF64 / AMDHSA `.note` 解析、形式化 Bank 重着色验证与 61 核静态 ISA 安全审计均**无需安装 ROCm 运行时**、**无需真实 GPU 硬件**、**零第三方 Python 依赖**——仅需 Python 3.10+ 与 `libamd_comgr.{dylib,so}` 即可在 2 秒内完成全部审计。
+离线编译、ELF64 / AMDHSA `.note` 解析、Bank 重着色验证与全部 61 个核函数的静态 ISA 检查仅需 Python 3.10+ 与 `libamd_comgr.{dylib,so}`，不依赖 ROCm 运行时、真实 GPU 或任何第三方 Python 包。
 
 ---
 
