@@ -1,0 +1,296 @@
+// =============================================================================
+// common.hiph — Shared types, macros, and device helpers for R9700 V2.2 kernels
+// Auto-modularized verbatim from r9700_v22_kernels.hip (gfx1201 -mno-cumode)
+// =============================================================================
+#ifndef R9700_V22_COMMON_HIPH
+#define R9700_V22_COMMON_HIPH 1
+
+typedef signed char        i8;
+typedef unsigned char      u8;
+typedef unsigned short     u16;
+typedef unsigned int       u32;
+typedef unsigned long long u64;
+typedef int                i32;
+typedef _Float16           half;
+
+typedef int   v2i __attribute__((ext_vector_type(2)));
+typedef u32   v2u __attribute__((ext_vector_type(2)));
+typedef u32   v4u __attribute__((ext_vector_type(4)));
+typedef int   v8i __attribute__((ext_vector_type(8)));
+typedef float v4f __attribute__((ext_vector_type(4)));
+typedef float v8f __attribute__((ext_vector_type(8)));
+typedef half  v4h __attribute__((ext_vector_type(4)));
+typedef half  v8h __attribute__((ext_vector_type(8)));
+
+#define DEV_INL static __attribute__((device, always_inline)) inline
+#define LDS     __attribute__((shared, aligned(16)))
+#define GLOBAL  extern "C" __attribute__((global))
+#define WG64    __attribute__((amdgpu_flat_work_group_size(64, 64)))
+#define WG256   __attribute__((amdgpu_flat_work_group_size(256, 256), amdgpu_waves_per_eu(12, 16)))
+#define WG512   __attribute__((amdgpu_flat_work_group_size(512, 512), amdgpu_waves_per_eu(12, 16)))
+#define TID     ((int)__builtin_amdgcn_workitem_id_x())
+#define GX      ((int)__builtin_amdgcn_workgroup_id_x())
+#define GY      ((int)__builtin_amdgcn_workgroup_id_y())
+
+#define Q4_HAD_SEED    0x51344841445F5631ULL
+#define Q4_INV_SQRT128 0.08838834764831845f
+#define LOG2E_F32      1.4426950408889634f
+
+DEV_INL void sync_wg() {
+  // Local-only workgroup fence: emits s_wait_dscnt 0x0 WITHOUT global_inv L1 cache flush under -mno-cumode!
+  __builtin_amdgcn_fence(__ATOMIC_RELEASE, "workgroup", "local");
+  __builtin_amdgcn_s_barrier_signal(-1);
+  __builtin_amdgcn_s_barrier_wait(-1);
+  __builtin_amdgcn_fence(__ATOMIC_ACQUIRE, "workgroup", "local");
+}
+DEV_INL float bperm_f32(float v, int src_lane) {
+  return __builtin_bit_cast(float, __builtin_amdgcn_ds_bpermute(src_lane << 2, __builtin_bit_cast(int, v)));
+}
+DEV_INL int bperm_i32(int v, int src_lane) {
+  return __builtin_amdgcn_ds_bpermute(src_lane << 2, v);
+}
+DEV_INL u32 bperm_u32(u32 v, int src_lane) {
+  return (u32)__builtin_amdgcn_ds_bpermute(src_lane << 2, (int)v);
+}
+DEV_INL float wave_sum(float v, int lane) {
+  #pragma unroll
+  for (int s = 16; s > 0; s >>= 1) v += bperm_f32(v, lane ^ s);
+  return v;
+}
+DEV_INL float wave_max(float v, int lane) {
+  #pragma unroll
+  for (int s = 16; s > 0; s >>= 1) v = __builtin_fmaxf(v, bperm_f32(v, lane ^ s));
+  return v;
+}
+DEV_INL float wave_min(float v, int lane) {
+  #pragma unroll
+  for (int s = 16; s > 0; s >>= 1) v = __builtin_fminf(v, bperm_f32(v, lane ^ s));
+  return v;
+}
+DEV_INL float fast_exp(float x) { return __builtin_exp2f(x * LOG2E_F32); }
+DEV_INL float fast_sig(float x) {
+  float nx = -x * LOG2E_F32;
+  if (nx > 88.0f) return 0.0f;
+  if (nx < -88.0f) return 1.0f;
+  return 1.0f / (1.0f + __builtin_exp2f(nx));
+}
+DEV_INL float fast_silu(float x) { return x * fast_sig(x); }
+DEV_INL float fast_softplus(float x) {
+  if (x > 20.0f) return x;
+  float u = fast_exp(-__builtin_fabsf(x));
+  return __builtin_fmaxf(x, 0.0f) + (u < 1e-4f ? u : __builtin_log2f(1.0f + u) * 0.69314718056f);
+}
+DEV_INL i8 quant_s8(float x) {
+  float r = __builtin_rint(x);
+  r = __builtin_fmaxf(-127.0f, __builtin_fminf(127.0f, r));
+  return (i8)(int)r;
+}
+DEV_INL i8 quant_s4(float x) {
+  float r = __builtin_rint(x);
+  r = __builtin_fmaxf(-8.0f, __builtin_fminf(7.0f, r));
+  return (i8)(int)r;
+}
+DEV_INL u8 quant_u4(float x) {
+  float r = __builtin_rint(x);
+  r = __builtin_fmaxf(0.0f, __builtin_fminf(15.0f, r));
+  return (u8)(int)r;
+}
+DEV_INL half clamp_h(float x) {
+  x = __builtin_fmaxf(-65504.0f, __builtin_fminf(65504.0f, x));
+  return (half)x;
+}
+DEV_INL float bf16_to_f32(u16 b) { return __builtin_bit_cast(float, ((u32)b) << 16); }
+DEV_INL u16 f32_to_bf16_rne(float f) {
+  u32 u = __builtin_bit_cast(u32, f);
+  u += 0x7FFFu + ((u >> 16) & 1u);
+  return (u16)(u >> 16);
+}
+DEV_INL v8i wmma_iu8(v2i a, v2i b, v8i c) {
+  return __builtin_amdgcn_wmma_i32_16x16x16_iu8_w32_gfx12(true, a, true, b, c, false);
+}
+DEV_INL v8f wmma_f16(v8h a, v8h b, v8f c) {
+  return __builtin_amdgcn_wmma_f32_16x16x16_f16_w32_gfx12(a, b, c);
+}
+DEV_INL v8f wmma_fp8(v2i a, v2i b, v8f c) {
+  return __builtin_amdgcn_wmma_f32_16x16x16_fp8_fp8_w32_gfx12(a, b, c);
+}
+DEV_INL u32 pack_fp8x4(float a, float b, float c, float d) {
+  u32 lo = __builtin_amdgcn_cvt_pk_fp8_f32(a, b, 0, false);
+  return __builtin_amdgcn_cvt_pk_fp8_f32(c, d, lo, true);
+}
+// Exact 8x8 FP8 (1-byte) Register Transpose across 8 consecutive lanes (lane & 7) in 5 ds_bpermute ops!
+// Input:  lane t=(lane&7) holds row k=t, cols d=0..7 as v2u (u[0]=d0..3, u[1]=d4..7).
+// Output: lane t=(lane&7) holds row d=t, cols k=0..7 as v2u (u[0]=k0..3, u[1]=k4..7)!
+DEV_INL v2u transpose_8x8_u8(v2u u, int lane) {
+  const int t = lane & 7;
+  const int b0 = t & 1, b1 = (t >> 1) & 1, b2 = (t >> 2) & 1;
+  // Step 1 (lane^1): pair bytes (d0,d1)->(k0d0,k1d0, k0d2,k1d2) for even t, (k0d1,k1d1, k0d3,k1d3) for odd t
+  u32 p0 = bperm_u32(u[0], lane ^ 1);
+  u32 p1 = bperm_u32(u[1], lane ^ 1);
+  u32 sel1 = b0 ? 0x03070105u : 0x06020400u;
+  u32 s0 = __builtin_amdgcn_perm(p0, u[0], sel1);
+  u32 s1 = __builtin_amdgcn_perm(p1, u[1], sel1);
+  // Step 2 (lane^2): swap 16-bit halves -> 4 consecutive k's per u32!
+  u32 q0 = bperm_u32(s0, lane ^ 2);
+  u32 q1 = bperm_u32(s1, lane ^ 2);
+  u32 r0 = b1 ? ((q0 >> 16) | (s0 & 0xFFFF0000u)) : ((s0 & 0xFFFFu) | ((q0 & 0xFFFFu) << 16));
+  u32 r1 = b1 ? ((q1 >> 16) | (s1 & 0xFFFF0000u)) : ((s1 & 0xFFFFu) | ((q1 & 0xFFFFu) << 16));
+  // Step 3 (lane^4): swap r0/r1 -> all 8 consecutive k's in (r0, r1)!
+  u32 m = bperm_u32(b2 ? r0 : r1, lane ^ 4);
+  if (b2) r0 = m; else r1 = m;
+  return (v2u){r0, r1};
+}
+DEV_INL float q4_had_sign(u32 tag, u32 col) {
+  u64 z = Q4_HAD_SEED ^ ((u64)tag * 0x9E3779B97F4A7C15ULL) ^ (u64)col;
+  z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
+  z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+  z = z ^ (z >> 31);
+  return (z & 1ULL) ? -1.0f : 1.0f;
+}
+DEV_INL void fwht128_lane(v4f &v, int lane, u32 tag, u32 col_base) {
+  if (tag != 0u) {
+    v[0] *= q4_had_sign(tag, col_base + 0u);
+    v[1] *= q4_had_sign(tag, col_base + 1u);
+    v[2] *= q4_had_sign(tag, col_base + 2u);
+    v[3] *= q4_had_sign(tag, col_base + 3u);
+  }
+  float a0 = v[0] + v[1], a1 = v[0] - v[1];
+  float a2 = v[2] + v[3], a3 = v[2] - v[3];
+  v[0] = a0 + a2; v[2] = a0 - a2;
+  v[1] = a1 + a3; v[3] = a1 - a3;
+  #pragma unroll
+  for (int st = 1; st <= 16; st <<= 1) {
+    #pragma unroll
+    for (int i = 0; i < 4; ++i) {
+      float o = bperm_f32(v[i], lane ^ st);
+      v[i] = (lane & st) ? (o - v[i]) : (v[i] + o);
+    }
+  }
+  #pragma unroll
+  for (int i = 0; i < 4; ++i) v[i] *= Q4_INV_SQRT128;
+}
+DEV_INL int swz4(int r, int sub) { return r * 4 + (sub ^ ((r >> 2) & 3)); }
+// Zero-bank-conflict XOR swizzles for v8h (16 B = 4 banks) LDS matrices:
+DEV_INL int swz32(int r, int c8) { return r * 32 + (c8 ^ (r & 7)); }  // 256 halfs/row (32 v8h)
+DEV_INL int swz16(int r, int c8) { return r * 16 + (c8 ^ (r & 7)); }  // 128 halfs/row (16 v8h)
+DEV_INL int swz8(int r, int c8)  { return r * 8  + (c8 ^ (r & 7)); }  //  64 halfs/row ( 8 v8h)
+
+// Exact 8x8 FP16 Register Transpose across 8 consecutive lanes (lane & 7) in 8 ds_bpermute ops!
+// Input:  lane t=(lane&7) holds row k=t, cols d=0..7 as v8h.
+// Output: lane t=(lane&7) holds row d=t, cols k=0..7 as v8h!
+DEV_INL v8h transpose_8x8_half(v8h in, int lane) {
+  v4u u = __builtin_bit_cast(v4u, in);
+  const int t = lane & 7;
+  const int b0 = t & 1, b1 = (t >> 1) & 1, b2 = (t >> 2) & 1;
+  // Step 1: 2x2 16-bit transpose (lane ^ 1)
+  #pragma unroll
+  for (int j = 0; j < 4; ++j) {
+    u32 p = bperm_u32(u[j], lane ^ 1);
+    u[j] = b0 ? ((p >> 16) | (u[j] & 0xFFFF0000u)) : ((u[j] & 0xFFFFu) | ((p & 0xFFFFu) << 16));
+  }
+  // Step 2: 2x2 32-bit transpose (lane ^ 2)
+  {
+    u32 p0 = bperm_u32(b1 ? u[0] : u[1], lane ^ 2);
+    if (b1) u[0] = p0; else u[1] = p0;
+    u32 p1 = bperm_u32(b1 ? u[2] : u[3], lane ^ 2);
+    if (b1) u[2] = p1; else u[3] = p1;
+  }
+  // Step 3: 2x2 64-bit transpose (lane ^ 4)
+  {
+    u32 p0 = bperm_u32(b2 ? u[0] : u[2], lane ^ 4);
+    u32 p1 = bperm_u32(b2 ? u[1] : u[3], lane ^ 4);
+    if (b2) { u[0] = p0; u[1] = p1; } else { u[2] = p0; u[3] = p1; }
+  }
+  return __builtin_bit_cast(v8h, u);
+}
+
+// =============================================================================
+// 4) Additional V2.2 Helpers & Winning Dense GEMMs (0 global_inv, WGP-mode!)
+// =============================================================================
+#define Q4_EXP_STRIDE 1622016ull
+#define Q4_GU_Q_OFF   0ull
+#define Q4_GU_S_OFF   1048576ull
+#define Q4_DN_Q_OFF   1081344ull
+#define Q4_DN_S_OFF   1605632ull
+#define WG256_CAP128  WG256
+#ifndef PREFILL_DUAL_UE4M3
+#define PREFILL_DUAL_UE4M3 1
+#endif
+
+DEV_INL float ue4m3_lo_f32(u16 packed) { return (float)__builtin_bit_cast(half, (u16)((packed & 0x00FFu) << 7)); }
+DEV_INL float ue4m3_hi_f32(u16 packed) { return (float)__builtin_bit_cast(half, (u16)((packed & 0xFF00u) >> 1)); }
+DEV_INL v8i wmma_iu4_ss(v2i a, v2i b, v8i c) { return __builtin_amdgcn_wmma_i32_16x16x32_iu4_w32_gfx12(true, a, true, b, c, false); }
+DEV_INL v8i wmma_iu4_us(v2i a, v2i b, v8i c) { return __builtin_amdgcn_wmma_i32_16x16x32_iu4_w32_gfx12(false, a, true, b, c, false); }
+DEV_INL v8i wmma_iu4_s(v2i a, v2i b, v8i c) { return wmma_iu4_ss(a, b, c); }
+DEV_INL v8i wmma_iu4_u(v2i a, v2i b, v8i c) { return wmma_iu4_us(a, b, c); }
+DEV_INL u32 dpp_swap_even_odd(u32 x) { return (u32)__builtin_amdgcn_mov_dpp((int)x, 0xB1, 0xF, 0xF, true); }
+DEV_INL v4u load_t_v4u(const void* p) { return *(const v4u*)p; }
+DEV_INL void lds_barrier_signal() {
+  __builtin_amdgcn_fence(__ATOMIC_RELEASE, "workgroup", "local");
+  __builtin_amdgcn_s_barrier_signal(-1);
+}
+DEV_INL void lds_barrier_wait() {
+  __builtin_amdgcn_s_barrier_wait(-1);
+  __builtin_amdgcn_fence(__ATOMIC_ACQUIRE, "workgroup", "local");
+}
+DEV_INL void lds_sync_wg() { lds_barrier_signal(); lds_barrier_wait(); }
+
+DEV_INL float mul_mix_lo_f16(u32 pk_a, u32 b_lo) {
+  float out;
+  asm volatile("v_fma_mix_f32 %0, %1, %2, 0 op_sel:[0,0,0] op_sel_hi:[1,1,0]" : "=v"(out) : "v"(pk_a), "v"(b_lo));
+  return out;
+}
+DEV_INL float mul_mix_hi_f16(u32 pk_a, u32 b_lo) {
+  float out;
+  asm volatile("v_fma_mix_f32 %0, %1, %2, 0 op_sel:[1,0,0] op_sel_hi:[1,1,0]" : "=v"(out) : "v"(pk_a), "v"(b_lo));
+  return out;
+}
+DEV_INL void dequant_tile_mix_vopd(v8f &acc, v8i c, v4u sx_pk, u32 sw_h) {
+  asm volatile("" : "+v"(c));
+  #pragma unroll
+  for (int g = 0; g < 4; ++g) {
+    u32 pk = sx_pk[g];
+    float scl = mul_mix_lo_f16(pk, sw_h);
+    float sch = mul_mix_hi_f16(pk, sw_h);
+    acc[2 * g + 0] += (float)c[2 * g + 0] * scl;
+    acc[2 * g + 1] += (float)c[2 * g + 1] * sch;
+  }
+  asm volatile("" : "+v"(acc[0]), "+v"(acc[1]), "+v"(acc[2]), "+v"(acc[3]),
+                    "+v"(acc[4]), "+v"(acc[5]), "+v"(acc[6]), "+v"(acc[7]));
+}
+DEV_INL void commit_128x32B_256t(v4u v, v4u* __restrict__ lds, int ltid) {
+  const int r = ltid >> 1, c = ltid & 1;
+  const u32 r0 = dpp_swap_even_odd((c == 0) ? v[2] : v[0]);
+  const u32 r1 = dpp_swap_even_odd((c == 0) ? v[3] : v[1]);
+  lds[r * 2 + (c ^ ((r >> 2) & 1))] = (c == 0) ? (v4u){v[0], v[1], r0, r1} : (v4u){r0, r1, v[2], v[3]};
+}
+DEV_INL void stage_q4_128x128_512t(const u8* __restrict__ src, v4u* __restrict__ lds0,
+                                   v4u* __restrict__ lds1, int origin, int limit,
+                                   int k_byte0, int row_bytes, int tid) {
+  const int r = tid >> 2, q = tid & 3, sg = q >> 1, c = q & 1;
+  v4u v = {0u, 0u, 0u, 0u};
+  if (origin + r < limit) v = *(const v4u*)(src + (u64)(origin + r) * (u64)row_bytes + (u64)k_byte0 + (u64)(q * 16));
+  const u32 r0 = dpp_swap_even_odd((c == 0) ? v[2] : v[0]);
+  const u32 r1 = dpp_swap_even_odd((c == 0) ? v[3] : v[1]);
+  v4u* dst = (sg == 0) ? lds0 : lds1;
+  dst[r * 2 + (c ^ ((r >> 2) & 1) ^ sg)] = (c == 0) ? (v4u){v[0], v[1], r0, r1} : (v4u){r0, r1, v[2], v[3]};
+}
+DEV_INL void tile_swizzle_128(int tile_id, int M, int N, int &m0, int &n0) {
+  const int nm = (M + 127) >> 7, nn = (N + 127) >> 7;
+  const int stripe = tile_id / (8 * nn), in_s = tile_id - stripe * (8 * nn);
+  const int rem_m = nm - stripe * 8, s_sz = (rem_m < 8) ? rem_m : 8;
+  m0 = (stripe * 8 + (in_s % s_sz)) * 128;
+  n0 = (in_s / s_sz) * 128;
+}
+DEV_INL void tile_swizzle_128x192(int tile_id, int M, int N, int &m0, int &n0) {
+  const int nm = (M + 127) >> 7, nn = (N + 191) / 192;
+  const int stripe = tile_id / (8 * nn), in_s = tile_id - stripe * (8 * nn);
+  const int rem_m = nm - stripe * 8, s_sz = (rem_m < 8) ? rem_m : 8;
+  m0 = (stripe * 8 + (in_s % s_sz)) * 128;
+  n0 = (in_s / s_sz) * 192;
+}
+DEV_INL v8h load_sa8_fast(const half* __restrict__ sA_T, int g, int M_pad, int m_base) {
+  return *(const v8h*)(sA_T + (u64)g * (u64)M_pad + (u64)m_base);
+}
+
+#endif // R9700_V22_COMMON_HIPH
