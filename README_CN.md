@@ -1,6 +1,13 @@
-# Quasar-kernels
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/quasar-kernels-lockup-dark.png">
+    <img src="docs/assets/quasar-kernels-lockup-light.png" alt="Quasar / kernels" width="460">
+  </picture>
+</p>
 
-[English](README.md) · **简体中文** · [quasar](../quasar) · [quasar-egpu](../quasar-egpu) · [quasar-theory](../quasar-theory)
+<p align="center">
+  <a href="README.md">English</a> · <b>简体中文</b> · <a href="../quasar">quasar</a> · <a href="../quasar-egpu">quasar-egpu</a> · <a href="../quasar-theory">quasar-theory</a>
+</p>
 
 Quasar-kernels 是一个面向 **AMD RDNA4（`gfx1201`）** GPU（Radeon AI PRO R9700 32 GiB 与 Radeon RX 9070 XT）的独立 WGP 模式 HIP 核函数库、纯 Python `libamd_comgr` 编译器、LLVM `#204254` WMMA VGPR Bank 冲突重着色器及静态 ISA 检查工具。本库在 **Apple M5 Ultra（macOS）通过雷电 5（Thunderbolt 5）PCIe 显卡坞外接 R9700 32 GiB** 的环境下开发并验证（配合 [`quasar-egpu`](../quasar-egpu) / `tinygrad` 用户态调度），无需 ROCm 或 macOS AMD 驱动。
 
@@ -24,6 +31,12 @@ Quasar-kernels 是一个面向 **AMD RDNA4（`gfx1201`）** GPU（Radeon AI PRO 
 ---
 
 ## 实测硅片性能 — AMD Radeon AI PRO R9700 (`gfx1201`)
+
+<p align="center">
+  <img src="docs/assets/kernels_benchmarks.png" alt="Quasar-kernels RDNA4 静态 ISA 安全审计与实测吞吐" width="96%">
+  <br>
+  <sub>LLVM #204254 VGPR Bank 冲突消除（IU4 WMMA 峰值 +7.0%）、61 核静态 ISA 审计分布（最大 121 VGPR、0 scratch、0 global_inv）及 R9700 2K–512K 全 40 层 Prefill 曲线。</sub>
+</p>
 
 在 **AMD Radeon AI PRO R9700 32 GiB**（Thunderbolt-5 eGPU，0% 宿主机 GPU 接触）上实测的全 40 层单卡 Prefill 吞吐（30 层 GDN + 10 层 QSA + Layer-0/1 PLE + 248K Head）：
 

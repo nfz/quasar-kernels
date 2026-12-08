@@ -1,6 +1,13 @@
-# Quasar-kernels
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/quasar-kernels-lockup-dark.png">
+    <img src="docs/assets/quasar-kernels-lockup-light.png" alt="Quasar / kernels" width="460">
+  </picture>
+</p>
 
-**English** · [简体中文](README_CN.md) · [quasar](../quasar) · [quasar-egpu](../quasar-egpu) · [quasar-theory](../quasar-theory)
+<p align="center">
+  <b>English</b> · <a href="README_CN.md">简体中文</a> · <a href="../quasar">quasar</a> · <a href="../quasar-egpu">quasar-egpu</a> · <a href="../quasar-theory">quasar-theory</a>
+</p>
 
 Quasar-kernels is a standalone WGP-mode HIP kernel library, pure-Python `libamd_comgr` compiler, LLVM `#204254` WMMA VGPR bank-conflict pass, and static ISA checker for **AMD RDNA4 (`gfx1201`)** GPUs (Radeon AI PRO R9700 32 GiB and Radeon RX 9070 XT). It was developed and tested on an **Apple M5 Ultra (macOS) connected to an R9700 32 GiB in a Thunderbolt 5 PCIe eGPU enclosure** (via [`quasar-egpu`](../quasar-egpu) / `tinygrad`), without ROCm or a macOS AMD driver.
 
@@ -24,6 +31,12 @@ Offline compilation, ELF64 / AMDHSA `.note` parsing, bank-recoloring verificatio
 ---
 
 ## Verified Silicon Benchmarks — AMD Radeon AI PRO R9700 (`gfx1201`)
+
+<p align="center">
+  <img src="docs/assets/kernels_benchmarks.png" alt="Quasar-kernels RDNA4 ISA safety audit and silicon throughput" width="96%">
+  <br>
+  <sub>LLVM #204254 VGPR bank-conflict elimination (+7.0% peak IU4 WMMA), 61-kernel static ISA audit (max 121 VGPR, 0 scratch, 0 global_inv), and R9700 2K–512K full-40L prefill scaling.</sub>
+</p>
 
 Full-40L solo prefill (30L GDN + 10L QSA + Layer-0/1 PLE + 248K Head, 0% host GPU contact) measured live on **AMD Radeon AI PRO R9700 32 GiB** over Thunderbolt-5 eGPU:
 
