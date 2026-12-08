@@ -6,10 +6,10 @@
 </p>
 
 <p align="center">
-  <b>English</b> · <a href="README_CN.md">简体中文</a> · <a href="../quasar">quasar</a> · <a href="../quasar-egpu">quasar-egpu</a> · <a href="../quasar-theory">quasar-theory</a>
+  <b>English</b> · <a href="README_CN.md">简体中文</a> · <a href="https://github.com/nfz/quasar">quasar</a> · <a href="https://github.com/nfz/quasar-egpu">quasar-egpu</a> · <a href="https://github.com/nfz/quasar-theory">quasar-theory</a>
 </p>
 
-Quasar-kernels is a standalone WGP-mode HIP kernel library, pure-Python `libamd_comgr` compiler, LLVM `#204254` WMMA VGPR bank-conflict pass, and static ISA checker for **AMD RDNA4 (`gfx1201`)** GPUs (Radeon AI PRO R9700 32 GiB and Radeon RX 9070 XT). It was developed and tested on an **Apple M5 Ultra (macOS) connected to an R9700 32 GiB in a Thunderbolt 5 PCIe eGPU enclosure** (via [`quasar-egpu`](../quasar-egpu) / `tinygrad`), without ROCm or a macOS AMD driver.
+Quasar-kernels is a standalone WGP-mode HIP kernel library, pure-Python `libamd_comgr` compiler, LLVM `#204254` WMMA VGPR bank-conflict pass, and static ISA checker for **AMD RDNA4 (`gfx1201`)** GPUs (Radeon AI PRO R9700 32 GiB and Radeon RX 9070 XT). It was developed and tested on an **Apple M5 Ultra (macOS) connected to an R9700 32 GiB in a Thunderbolt 5 PCIe eGPU enclosure** (via [`quasar-egpu`](https://github.com/nfz/quasar-egpu) / `tinygrad`), without ROCm or a macOS AMD driver.
 
 Offline compilation, ELF64 / AMDHSA `.note` parsing, bank-recoloring verification, and all 61 kernel ISA checks require only Python 3.10+ and `libamd_comgr.{dylib,so}`—no ROCm runtime, no live GPU, and no third-party Python packages.
 
@@ -203,16 +203,16 @@ quasar-kernels/
 
 **Quasar-kernels** is part of the four-repository **Quasar** suite:
 
-- **[`quasar`](../quasar)**: Heterogeneous dual-GPU inference engine (Apple M5 Metal 4.0 + AMD R9700 TB5 eGPU, OpenAI `/v1` server, continuous batching, DFlash2 speculative decoding).
-- **[`quasar-egpu`](../quasar-egpu)**: Apple Silicon Thunderbolt 5 AMD eGPU driver overlay, per-engine soft recovery, SMU v14 telemetry, and zero-copy Metal DMA bridge.
+- **[`quasar`](https://github.com/nfz/quasar)**: Heterogeneous dual-GPU inference engine (Apple M5 Metal 4.0 + AMD R9700 TB5 eGPU, OpenAI `/v1` server, continuous batching, DFlash2 speculative decoding).
+- **[`quasar-egpu`](https://github.com/nfz/quasar-egpu)**: Apple Silicon Thunderbolt 5 AMD eGPU driver overlay, per-engine soft recovery, SMU v14 telemetry, and zero-copy Metal DMA bridge.
 - **`quasar-kernels`** *(this repository)*: Standalone zero-ROCm offline WGP-mode `gfx1201` HIP kernel library, LLVM `#204254` bank-conflict pass, and 61-kernel static ISA checker.
-- **[`quasar-theory`](../quasar-theory)**: Formal Lean 4 proofs (`35` theorems, `0 sorry`), mathematical lower bounds, and pure-CPU numerical experiments.
+- **[`quasar-theory`](https://github.com/nfz/quasar-theory)**: Formal Lean 4 proofs (`35` theorems, `0 sorry`), mathematical lower bounds, and pure-CPU numerical experiments.
 
 ---
 
 ## Credits
 
-- **Upstream & Ecosystem:** Developed as the AMD RDNA4 (`gfx1201`) kernel library for [`quasar`](../quasar), which builds upon [Strata](https://github.com/Niko1221/Strata) (Niko1221 and contributors, MIT) and draws on precision/quality-gate conventions from [Basalt](https://github.com/jesdga95/basalt) (Jesús Gulfo and contributors, MIT); [tinygrad](https://github.com/tinygrad/tinygrad) (MIT) & TinyGPU for the user-space PCIe/Thunderbolt AMD HCQ/SDMA runtime that dispatches these compiled ELF objects without ROCm; and LLVM / AMD `libamd_comgr` for offline `gfx1201` HIP-to-ISA/ELF compilation.
+- **Upstream & Ecosystem:** Developed as the AMD RDNA4 (`gfx1201`) kernel library for [`quasar`](https://github.com/nfz/quasar), which builds upon [Strata](https://github.com/Niko1221/Strata) (Niko1221 and contributors, MIT) and draws on precision/quality-gate conventions from [Basalt](https://github.com/jesdga95/basalt) (Jesús Gulfo and contributors, MIT); [tinygrad](https://github.com/tinygrad/tinygrad) (MIT) & TinyGPU for the user-space PCIe/Thunderbolt AMD HCQ/SDMA runtime that dispatches these compiled ELF objects without ROCm; and LLVM / AMD `libamd_comgr` for offline `gfx1201` HIP-to-ISA/ELF compilation.
 
 ## License
 

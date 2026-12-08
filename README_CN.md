@@ -6,10 +6,10 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <b>简体中文</b> · <a href="../quasar">quasar</a> · <a href="../quasar-egpu">quasar-egpu</a> · <a href="../quasar-theory">quasar-theory</a>
+  <a href="README.md">English</a> · <b>简体中文</b> · <a href="https://github.com/nfz/quasar">quasar</a> · <a href="https://github.com/nfz/quasar-egpu">quasar-egpu</a> · <a href="https://github.com/nfz/quasar-theory">quasar-theory</a>
 </p>
 
-Quasar-kernels 是一个面向 **AMD RDNA4（`gfx1201`）** GPU（Radeon AI PRO R9700 32 GiB 与 Radeon RX 9070 XT）的独立 WGP 模式 HIP 核函数库、纯 Python `libamd_comgr` 编译器、LLVM `#204254` WMMA VGPR Bank 冲突重着色器及静态 ISA 检查工具。本库在 **Apple M5 Ultra（macOS）通过雷电 5（Thunderbolt 5）PCIe 显卡坞外接 R9700 32 GiB** 的环境下开发并验证（配合 [`quasar-egpu`](../quasar-egpu) / `tinygrad` 用户态调度），无需 ROCm 或 macOS AMD 驱动。
+Quasar-kernels 是一个面向 **AMD RDNA4（`gfx1201`）** GPU（Radeon AI PRO R9700 32 GiB 与 Radeon RX 9070 XT）的独立 WGP 模式 HIP 核函数库、纯 Python `libamd_comgr` 编译器、LLVM `#204254` WMMA VGPR Bank 冲突重着色器及静态 ISA 检查工具。本库在 **Apple M5 Ultra（macOS）通过雷电 5（Thunderbolt 5）PCIe 显卡坞外接 R9700 32 GiB** 的环境下开发并验证（配合 [`quasar-egpu`](https://github.com/nfz/quasar-egpu) / `tinygrad` 用户态调度），无需 ROCm 或 macOS AMD 驱动。
 
 离线编译、ELF64 / AMDHSA `.note` 解析、Bank 重着色验证与全部 61 个核函数的静态 ISA 检查仅需 Python 3.10+ 与 `libamd_comgr.{dylib,so}`，不依赖 ROCm 运行时、真实 GPU 或任何第三方 Python 包。
 
@@ -203,16 +203,16 @@ quasar-kernels/
 
 **Quasar-kernels** 是 **Quasar** 四仓库开源套件的核函数库：
 
-- **[`quasar`](../quasar)**：异构双卡 PD 分离大模型推理引擎（Apple M5 Metal 4.0 + AMD R9700 雷电 5 显卡坞、OpenAI `/v1` 服务、连续批处理、DFlash2 投机解码）。
-- **[`quasar-egpu`](../quasar-egpu)**：Apple Silicon 雷电 5 AMD eGPU 驱动覆盖层、局部软恢复、SMU v14 遥测与零拷贝 Metal DMA 桥接。
+- **[`quasar`](https://github.com/nfz/quasar)**：异构双卡 PD 分离大模型推理引擎（Apple M5 Metal 4.0 + AMD R9700 雷电 5 显卡坞、OpenAI `/v1` 服务、连续批处理、DFlash2 投机解码）。
+- **[`quasar-egpu`](https://github.com/nfz/quasar-egpu)**：Apple Silicon 雷电 5 AMD eGPU 驱动覆盖层、局部软恢复、SMU v14 遥测与零拷贝 Metal DMA 桥接。
 - **`quasar-kernels`** *(本仓库)*：独立零 ROCm 离线 WGP 模式 `gfx1201` HIP 核函数库、LLVM `#204254` Bank 冲突重着色器与 61 核静态 ISA 检查器。
-- **[`quasar-theory`](../quasar-theory)**：混合线性注意力 MoE 推理的 Lean 4 形式化证明（35 条定理，0 sorry）、数学下界分析与纯 CPU 可复现数值实验。
+- **[`quasar-theory`](https://github.com/nfz/quasar-theory)**：混合线性注意力 MoE 推理的 Lean 4 形式化证明（35 条定理，0 sorry）、数学下界分析与纯 CPU 可复现数值实验。
 
 ---
 
 ## 致谢与上游渊源
 
-- **上游与生态：** 本仓库作为 [`quasar`](../quasar) 的 AMD RDNA4（`gfx1201`）核函数库诞生；旗舰引擎 Quasar 基于 [Strata](https://github.com/Niko1221/Strata)（Niko1221 及贡献者，MIT）的 Qwen4 本地推理基础构建，并参考了 [Basalt](https://github.com/jesdga95/basalt)（Jesús Gulfo 及贡献者，MIT）的精度与质量门控方法；感谢 [tinygrad](https://github.com/tinygrad/tinygrad)（MIT）与 TinyGPU 提供零 ROCm 的用户态 PCIe/Thunderbolt AMD HCQ/SDMA 调度运行时，以及 LLVM / AMD `libamd_comgr` 提供离线 `gfx1201` HIP-to-ISA/ELF 编译工具链。
+- **上游与生态：** 本仓库作为 [`quasar`](https://github.com/nfz/quasar) 的 AMD RDNA4（`gfx1201`）核函数库诞生；旗舰引擎 Quasar 基于 [Strata](https://github.com/Niko1221/Strata)（Niko1221 及贡献者，MIT）的 Qwen4 本地推理基础构建，并参考了 [Basalt](https://github.com/jesdga95/basalt)（Jesús Gulfo 及贡献者，MIT）的精度与质量门控方法；感谢 [tinygrad](https://github.com/tinygrad/tinygrad)（MIT）与 TinyGPU 提供零 ROCm 的用户态 PCIe/Thunderbolt AMD HCQ/SDMA 调度运行时，以及 LLVM / AMD `libamd_comgr` 提供离线 `gfx1201` HIP-to-ISA/ELF 编译工具链。
 
 ## 许可证
 
